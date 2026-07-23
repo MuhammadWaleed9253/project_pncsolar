@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNC Solar - Manager Panel</title>
+
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --pending: #cbd5e1;
+            --alert-bg: #eff6ff;
+            --alert-border: #bfdbfe;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header.manager-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .title-section h1 { font-size: 1.75rem; font-weight: 700; }
+        .title-section h2 { font-size: 1.1rem; color: var(--text-muted); font-weight: 500; }
+
+        .back-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* PROJECT LIST TABLE */
+        table.project-table { width: 100%; border-collapse: collapse; }
+        table.project-table th {
+            text-align: left;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+            padding: 0 0.75rem 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        table.project-table td {
+            padding: 0.9rem 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.92rem;
+            vertical-align: middle;
+        }
+        table.project-table tr:last-child td { border-bottom: none; }
+
+        .customer-cell strong { display: block; font-size: 0.95rem; }
+        .type-badge {
+            display: inline-block;
+            background-color: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+
+        .progress-cell { display: flex; align-items: center; gap: 0.6rem; min-width: 160px; }
+        .progress-track { flex: 1; height: 8px; background: var(--pending); border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--success); border-radius: 999px; }
+        .progress-pct { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+        .active-stage-tag { font-size: 0.82rem; color: var(--primary); font-weight: 600; }
+        .active-stage-tag.none { color: var(--text-muted); font-weight: 400; }
+
+        .manage-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+        .manage-btn:hover { background: var(--primary-dark); }
+
+        /* FORMS */
+        .form-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end; }
+        .field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; min-width: 180px; }
+        .field label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        .field input[type="text"],
+        .field select,
+        .field textarea {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.55rem 0.7rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background: var(--bg-color);
+        }
+        .field textarea { resize: vertical; min-height: 44px; }
+
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.6rem 1.1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+        }
+        .btn:hover { background: var(--primary-dark); }
+
+        /* STAGE LIST (detail view) */
+        .stage-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .stage-row:last-child { border-bottom: none; }
+        .stage-order {
+            flex: 0 0 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--pending);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stage-row.completed .stage-order { background: var(--success); }
+        .stage-row.active .stage-order { background: var(--primary); }
+        .stage-name { flex: 1; font-size: 0.95rem; font-weight: 500; }
+        .stage-status-form { display: flex; align-items: center; gap: 0.5rem; }
+        .status-select {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.85rem;
+            background: var(--card-bg);
+        }
+
+        /* CUSTOMER SUMMARY CARD (detail view) */
+        .customer-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .customer-summary p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+        .customer-summary strong { color: var(--text-main); font-size: 1.05rem; }
+
+        /* NOTIFICATIONS LIST (detail view) */
+        .notif-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+        .notif-list li {
+            font-size: 0.88rem;
+            color: var(--text-main);
+            background: var(--alert-bg);
+            border: 1px solid var(--alert-border);
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .notif-time { color: var(--text-muted); font-size: 0.78rem; white-space: nowrap; }
+
+        .empty-state { color: var(--text-muted); font-size: 0.9rem; padding: 1rem 0; }
+
+        @media (max-width: 700px) {
+            table.project-table thead { display: none; }
+            table.project-table, table.project-table tbody, table.project-table tr, table.project-table td {
+                display: block; width: 100%;
+            }
+            table.project-table tr { padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); }
+            table.project-table td { border-bottom: none; padding: 0.35rem 0.25rem; }
+            .progress-cell { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+
+{% if view == 'home' %}
+    <header class="manager-header">
+        <div class="title-section">
+            <h1>Manager Panel</h1>
+            <h2>PNC Solar &middot; Project Oversight</h2>
+        </div>
+    </header>
+
+    <section>
+        <h3 class="section-title">Ongoing Projects</h3>
+        <div class="card" style="padding: 0.5rem 1.5rem;">
+            {% if projects %}
+            <table class="project-table">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Progress</th>
+                        <th>Current Stage</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in projects %}
+                    <tr>
+                        <td class="customer-cell">
+                            <strong>{{ p.customer_name }}</strong>
+                            <span class="type-badge">{{ p.customer_type }}</span>
+                        </td>
+                        <td>
+                            <div class="progress-cell">
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: {{ p.percent }}%;"></div>
+                                </div>
+                                <span class="progress-pct">{{ p.completed }}/{{ p.total }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if p.active_stage %}
+                                <span class="active-stage-tag">{{ p.active_stage }}</span>
+                            {% else %}
+                                <span class="active-stage-tag none">—</span>
+                            {% endif %}
+                        </td>
+                        <td><a class="manage-btn" href="/manager/projects/{{ p.id }}">Manage</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-state">No projects yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section>
+        <h3 class="section-title">Send Notification</h3>
+        <div class="card">
+            <form method="post" action="/manager/notifications/add">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="project_id">Send to</label>
+                        <select class="status-select" name="project_id" id="project_id">
+                            <option value="all">All current ongoing projects</option>
+                            {% for p in projects %}
+                            <option value="{{ p.id }}">{{ p.customer_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field" style="flex: 2;">
+                        <label for="message">Message</label>
+                        <input type="text" name="message" id="message" placeholder="e.g. Office closed Sunday for a public holiday" required>
+                    </div>
+                    <button class="btn" type="submit">Send</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+{% elif view == 'detail' %}
+    <header class="manager-header">
+        <div class="title-section">
+            <a class="back-link" href="/manager">&larr; All Projects</a>
+            <h1 style="margin-top: 0.5rem;">{{ project.customer_name }}</h1>
+        </div>
+    </header>
+
+    <section>
+        <div class="card customer-summary">
+            <div>
+                <p><strong>{{ project.customer_name }}</strong></p>
+                <p>{{ project.customer_email }}</p>
+                <p>{{ project.customer_phone }}</p>
+            </div>
+            <span class="type-badge">{{ project.customer_type }}</span>
+        </div>
+    </section>
+
+    <section>
+        <h3 class="section-title">Project Stages</h3>
+        <div class="card" style="padding: 0.5rem 1.5rem;">
+            {% for stage in stages %}
+            <div class="stage-row {{ stage.status }}">
+                <div class="stage-order">
+                    {% if stage.status == 'completed' %}✓{% else %}{{ loop.index }}{% endif %}
+                </div>
+                <div class="stage-name">{{ stage.name }}</div>
+                <form class="stage-status-form" method="post"
+                      action="/manager/projects/{{ project.id }}/stages/{{ stage.id }}/status"
+                      onchange="this.submit()">
+                    <select class="status-select" name="status">
+                        {% for opt in status_options %}
+                        <option value="{{ opt }}" {% if stage.status == opt %}selected{% endif %}>{{ opt|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+            {% else %}
+            <p class="empty-state">No stages added yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <form method="post" action="/manager/projects/{{ project.id }}/stages/add">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="name">New stage name</label>
+                        <input type="text" name="name" id="name" placeholder="e.g. Final Inspection" required>
+                    </div>
+                    <div class="field" style="flex: 0 0 160px; min-width: 140px;">
+                        <label for="status">Starting status</label>
+                        <select class="status-select" name="status" id="status">
+                            {% for opt in status_options %}
+                            <option value="{{ opt }}" {% if opt == 'pending' %}selected{% endif %}>{{ opt|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn" type="submit">Add Stage</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section>
+        <h3 class="section-title">Send Notification to {{ project.customer_name }}</h3>
+        <div class="card">
+            <form method="post" action="/manager/notifications/add">
+                <input type="hidden" name="project_id" value="{{ project.id }}">
+                <div class="form-row">
+                    <div class="field" style="flex: 2;">
+                        <label for="message2">Message</label>
+                        <input type="text" name="message" id="message2" placeholder="e.g. Installation crew arriving Monday 9 AM" required>
+                    </div>
+                    <button class="btn" type="submit">Send</button>
+                </div>
+            </form>
+
+            <ul class="notif-list">
+                {% for n in notifications %}
+                <li>
+                    <span>{{ n.message }}</span>
+                    <span class="notif-time">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') if n.created_at else '' }}</span>
+                </li>
+                {% else %}
+                <li style="background:none;border:none;padding:0;"><span class="empty-state">No notifications sent to this project yet.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+{% endif %}
+
+</body>
+</html>

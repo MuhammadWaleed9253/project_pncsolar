@@ -346,6 +346,47 @@
                 max-width: none;
             }
         }
+        @media (max-width: 640px) {
+            .progress-container {
+                padding: 1.25rem 0.5rem;
+            }
+            .stepper-nav {
+                flex: 0 0 28px;
+                width: 28px;
+                height: 28px;
+                font-size: 1rem;
+            }
+            .circle {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+                border-width: 2px;
+            }
+            .step-label {
+                font-size: 0.7rem;
+                margin-top: 0.5rem;
+                max-width: 70px;
+                line-height: 1.2;
+            }
+            .stepper-viewport {
+                gap: 0.4rem;
+            }
+            .stepper::before {
+                top: 15px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .circle {
+                width: 26px;
+                height: 26px;
+                font-size: 0.7rem;
+            }
+            .step-label {
+                font-size: 0.65rem;
+                max-width: 58px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -424,38 +465,103 @@
             const prevBtn = document.getElementById('stepperPrev');
             const nextBtn = document.getElementById('stepperNext');
             const nodes = Array.from(inner.querySelectorAll('.step-node'));
-            const visibleCount = 8;
             const total = nodes.length;
+            let visibleCount = getVisibleCount();
             let currentIndex = 0;
 
-            // each node takes exactly 1/visibleCount of the viewport width
-            nodes.forEach(n => { n.style.flex = `0 0 ${100 / total}%`; });
-            inner.style.width = `${(total / visibleCount) * 100}%`;
+            function getVisibleCount() {
+                const w = window.innerWidth;
+                if (w <= 420) return 3;
+                if (w <= 640) return 4;
+                if (w <= 900) return 6;
+                return 8;
+            }
 
-            function render() {
-                const maxIndex = Math.max(0, total - visibleCount);
-                currentIndex = Math.min(Math.max(currentIndex, 0), maxIndex);
+            function maxIndex() {
+                return Math.max(0, total - visibleCount);
+            }
+
+            function applySizing() {
+                nodes.forEach(n => { n.style.flex = `0 0 ${100 / total}%`; });
+                inner.style.width = `${(total / visibleCount) * 100}%`;
+            }
+
+            function render(animate = true) {
+                currentIndex = Math.min(Math.max(currentIndex, 0), maxIndex());
+                inner.style.transition = animate ? 'transform 0.35s ease' : 'none';
                 const offsetPercent = (currentIndex / total) * 100;
                 inner.style.transform = `translateX(-${offsetPercent}%)`;
                 prevBtn.disabled = currentIndex === 0;
-                nextBtn.disabled = currentIndex >= maxIndex;
+                nextBtn.disabled = currentIndex >= maxIndex();
             }
 
             prevBtn.addEventListener('click', () => { currentIndex -= visibleCount; render(); });
             nextBtn.addEventListener('click', () => { currentIndex += visibleCount; render(); });
 
-            // auto-center on the active stage on load
-            const activeIdx = nodes.findIndex(n => n.classList.contains('active'));
-            if (activeIdx > -1) {
-                currentIndex = Math.max(0, Math.min(activeIdx - Math.floor(visibleCount / 2), total - visibleCount));
+            // ----- Drag / swipe (mouse + touch) -----
+            let isDragging = false, startX = 0, startTranslatePercent = 0, trackWidth = 0;
+            function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+
+            function dragStart(e) {
+                isDragging = true;
+                track.classList.add('dragging');
+                startX = getX(e);
+                trackWidth = track.getBoundingClientRect().width;
+                startTranslatePercent = (currentIndex / total) * 100;
+                inner.style.transition = 'none';
             }
+            function dragMove(e) {
+                if (!isDragging) return;
+                const dx = getX(e) - startX;
+                const dxPercent = (dx / trackWidth) * (100 * visibleCount / total) * -1;
+                inner.style.transform = `translateX(-${startTranslatePercent + dxPercent}%)`;
+            }
+            function dragEnd(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                track.classList.remove('dragging');
+                const endX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+                const dx = endX - startX;
+                const threshold = trackWidth * 0.15;
+                if (dx <= -threshold) currentIndex += visibleCount;
+                else if (dx >= threshold) currentIndex -= visibleCount;
+                render();
+            }
+
+            track.addEventListener('mousedown', dragStart);
+            window.addEventListener('mousemove', dragMove);
+            window.addEventListener('mouseup', dragEnd);
+            track.addEventListener('touchstart', dragStart, { passive: true });
+            track.addEventListener('touchmove', dragMove, { passive: true });
+            track.addEventListener('touchend', dragEnd);
+
+            // ----- Fix #2: start view at first non-completed stage -----
+            function getInitialIndex() {
+                let idx = nodes.findIndex(n => !n.classList.contains('completed'));
+                if (idx === -1) idx = total - visibleCount; // all done → show the finish
+                return Math.max(0, Math.min(idx, maxIndex()));
+            }
+
+            // ----- Resize handling -----
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    visibleCount = getVisibleCount();
+                    applySizing();
+                    currentIndex = getInitialIndex();
+                    render(false);
+                }, 150);
+            });
 
             if (total <= visibleCount) {
                 prevBtn.style.display = 'none';
                 nextBtn.style.display = 'none';
             }
 
-            render();
+            applySizing();
+            currentIndex = getInitialIndex();
+            render(false);
         })();
     </script>
 </body>
