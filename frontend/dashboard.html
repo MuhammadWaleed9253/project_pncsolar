@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PNC Solar - Customer Project Tracking</title>
-    
-    <!-- CSS STYLES (Embedded) -->
+
     <style>
         :root {
             --bg-color: #f8fafc;
@@ -35,7 +34,6 @@
             margin: 0 auto;
         }
 
-        /* Header Layout: Title & Customer Info */
         header.dashboard-header {
             display: flex;
             justify-content: space-between;
@@ -45,16 +43,8 @@
             margin-bottom: 2rem;
         }
 
-        .title-section h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-        }
-
-        .title-section h2 {
-            font-size: 1.25rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
+        .title-section h1 { font-size: 1.75rem; font-weight: 700; }
+        .title-section h2 { font-size: 1.25rem; color: var(--text-muted); font-weight: 500; }
 
         .customer-info-card {
             text-align: right;
@@ -76,36 +66,18 @@
             text-transform: uppercase;
         }
 
-        .customer-info-card p {
-            font-size: 0.9rem;
-            color: var(--text-main);
-            line-height: 1.4;
-        }
+        .customer-info-card p { font-size: 0.9rem; color: var(--text-main); line-height: 1.4; }
 
-        /* 1. Progress Bar (Horizontal Timeline) */
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-        }
+        .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
 
+        /* PROGRESS BAR CONTAINER — hard boundary, nothing escapes this card */
         .progress-container {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             padding: 1.5rem 1rem;
             margin-bottom: 2rem;
-            overflow: hidden;      /* hard boundary — nothing escapes this card */
-        }
-
-        /* PROGRESS BAR CONTAINER — everything must stay boxed inside this */
-        .progress-container {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 1.5rem 1rem;
-            margin-bottom: 2rem;
-            overflow: hidden;      /* hard boundary — nothing escapes this card */
+            overflow: hidden;
         }
 
         .stepper-viewport {
@@ -136,33 +108,24 @@
             user-select: none;
         }
 
-        .stepper-nav:hover:not(:disabled) {
-            background: var(--alert-bg);
-        }
-
-        .stepper-nav:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
+        .stepper-nav:hover:not(:disabled) { background: var(--alert-bg); }
+        .stepper-nav:disabled { opacity: 0.3; cursor: not-allowed; }
 
         .stepper-track {
             flex: 1 1 auto;
-            min-width: 0;           /* critical: lets this shrink to the card's width */
+            min-width: 0;
             overflow: hidden;
-            touch-action: pan-y;    /* allow vertical page scroll, we handle horizontal drag */
+            touch-action: pan-y;
             cursor: grab;
         }
 
-        .stepper-track.dragging {
-            cursor: grabbing;
-        }
+        .stepper-track.dragging { cursor: grabbing; }
 
         .stepper {
             display: flex;
             flex-direction: row;
             align-items: flex-start;
             position: relative;
-            transition: transform 0.35s ease;
             will-change: transform;
         }
 
@@ -185,7 +148,7 @@
             align-items: center;
             flex-shrink: 0;
             text-align: center;
-            pointer-events: none; /* prevents label text selection while dragging */
+            pointer-events: none;
         }
 
         .circle {
@@ -211,12 +174,7 @@
             max-width: 100px;
         }
 
-        /* Node States */
-        .step-node.completed .circle {
-            background-color: var(--success);
-            border-color: var(--success);
-            color: white;
-        }
+        .step-node.completed .circle { background-color: var(--success); border-color: var(--success); color: white; }
 
         .step-node.active .circle {
             background-color: var(--card-bg);
@@ -225,12 +183,8 @@
             box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
         }
 
-        .step-node.active .step-label {
-            color: var(--primary);
-            font-weight: 700;
-        }
+        .step-node.active .step-label { color: var(--primary); font-weight: 700; }
 
-        /* 2. Alert Bar / Notifications */
         .alert-box {
             background-color: var(--alert-bg);
             border: 1px solid var(--alert-border);
@@ -238,12 +192,7 @@
             padding: 1.25rem 1.5rem;
         }
 
-        .notifications-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
+        .notifications-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
 
         .notifications-list li {
             display: flex;
@@ -251,153 +200,120 @@
             gap: 0.75rem;
             font-size: 0.95rem;
             line-height: 1.4;
+            cursor: pointer;
         }
 
-        .notifications-list li::before {
-            content: '•';
-            color: var(--primary);
-            font-size: 1.5rem;
-            line-height: 1;
-        }
+        .notifications-list li::before { content: '•'; color: var(--primary); font-size: 1.5rem; line-height: 1; }
 
-        .notification-time {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-left: auto;
-            white-space: nowrap;
-        }
+        .notification-time { font-size: 0.8rem; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
 
-        /* Mobile Responsiveness */
+        /* MOBILE */
         @media (max-width: 640px) {
-            header.dashboard-header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            .customer-info-card {
-                text-align: left;
-                width: 100%;
-            }
-            .stepper {
-                display: flex;
-                justify-content: space-between; /* keep or remove, JS sets widths explicitly */
-                align-items: center;
-                position: relative;
-                transition: transform 0.4s ease;
-            }
+            header.dashboard-header { flex-direction: column; gap: 1rem; }
+            .customer-info-card { text-align: left; width: 100%; }
 
-            .stepper-viewport {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-                width: 100%;
-                overflow: hidden;        /* extra safety clip */
-            }
+            .progress-container { padding: 1.25rem 0.5rem; }
+            .stepper-nav { flex: 0 0 28px; width: 28px; height: 28px; font-size: 1rem; }
+            .circle { width: 30px; height: 30px; font-size: 0.75rem; border-width: 2px; }
+            .step-label { font-size: 0.7rem; margin-top: 0.5rem; max-width: 70px; line-height: 1.2; }
+            .stepper-viewport { gap: 0.4rem; }
+            .stepper::before { top: 15px; }
 
-            .stepper-track {
-                overflow: hidden;
-                width: 100%;
-                min-width: 0;             /* ← the actual fix: lets this flex child shrink */
-                flex: 1 1 auto;           /* take remaining space between the two nav buttons */
-            }
-
-            .stepper-nav {
-                flex: 0 0 36px;            /* fixed size, won't shrink or grow */
-                width: 36px;
-                height: 36px;
-                border-radius: 50%;
-                border: 1px solid var(--border-color);
-                background: var(--card-bg);
-                cursor: pointer;
-                font-size: 1.3rem;
-                line-height: 1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: var(--text-main);
-                transition: background 0.2s ease;
-            }
-
-            .stepper-nav:hover:not(:disabled) {
-                background: var(--alert-bg);
-            }
-
-            .stepper-nav:disabled {
-                opacity: 0.3;
-                cursor: not-allowed;
-            }
-            .stepper::before {
-                top: 0;
-                bottom: 0;
-                left: 17px;
-                width: 3px;
-                height: 100%;
-            }
-            .step-node {
-                position: relative;
-                z-index: 2;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                flex-shrink: 0;
-                text-align: center;
-            }
-            .step-label {
-                margin-top: 0;
-                max-width: none;
-            }
-        }
-        @media (max-width: 640px) {
-            .progress-container {
-                padding: 1.25rem 0.5rem;
-            }
-            .stepper-nav {
-                flex: 0 0 28px;
-                width: 28px;
-                height: 28px;
-                font-size: 1rem;
-            }
-            .circle {
-                width: 30px;
-                height: 30px;
-                font-size: 0.75rem;
-                border-width: 2px;
-            }
-            .step-label {
-                font-size: 0.7rem;
-                margin-top: 0.5rem;
-                max-width: 70px;
-                line-height: 1.2;
-            }
-            .stepper-viewport {
-                gap: 0.4rem;
-            }
-            .stepper::before {
-                top: 15px;
-            }
+            .notifications-list li { flex-wrap: wrap; }
+            .notification-time { margin-left: 1.75rem; }
         }
 
         @media (max-width: 420px) {
-            .circle {
-                width: 26px;
-                height: 26px;
-                font-size: 0.7rem;
-            }
-            .step-label {
-                font-size: 0.65rem;
-                max-width: 58px;
-            }
+            .circle { width: 26px; height: 26px; font-size: 0.7rem; }
+            .step-label { font-size: 0.65rem; max-width: 58px; }
+        }
+
+        /* SITE ACTIVITIES */
+        .activity-card { margin-bottom: 1.25rem; }
+        .activity-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.5rem; }
+        .activity-title { font-size: 1rem; font-weight: 700; }
+        .activity-status {
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase; padding: 0.2rem 0.55rem;
+            border-radius: 4px; letter-spacing: 0.02em;
+        }
+        .activity-status.pending { background: #f1f5f9; color: var(--text-muted); }
+        .activity-status.submitted { background: var(--alert-bg); color: var(--primary); }
+        .activity-status.approved { background: #d1fae5; color: #065f46; }
+
+        .image-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+        .image-grid figure { margin: 0; width: 120px; }
+        .image-grid img {
+            width: 120px; height: 96px; object-fit: cover; border-radius: 8px;
+            border: 1px solid var(--border-color); display: block;
+        }
+        .image-grid figcaption { font-size: 0.68rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem; text-transform: capitalize; }
+
+        .activity-empty { color: var(--text-muted); font-size: 0.88rem; padding: 0.5rem 0; }
+
+        .approve-btn {
+            background: var(--success); color: #fff; border: none; border-radius: 6px;
+            padding: 0.55rem 1.1rem; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        }
+        .approve-btn:hover { background: #0ea472; }
+        .approved-note { font-size: 0.85rem; color: #065f46; font-weight: 600; }
+
+        /* Star rating — pure CSS, no JS needed */
+        .star-rating {
+            display: inline-flex; flex-direction: row-reverse; gap: 0.15rem; margin: 0.4rem 0 0.6rem;
+        }
+        .star-rating input { display: none; }
+        .star-rating label {
+            font-size: 1.5rem; color: var(--pending); cursor: pointer; line-height: 1;
+        }
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label { color: #f59e0b; }
+
+        .review-form textarea {
+            width: 100%; border: 1px solid var(--border-color); border-radius: 6px;
+            padding: 0.6rem 0.75rem; font-size: 0.88rem; font-family: inherit; resize: vertical;
+            min-height: 60px; margin-bottom: 0.6rem; background: var(--bg-color); color: var(--text-main);
+        }
+        .review-submit-btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 6px;
+            padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+        }
+        .review-submit-btn:hover { background: #1d4ed8; }
+
+        .saved-review {
+            background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 0.7rem 0.9rem; font-size: 0.85rem; margin-top: 0.6rem;
+        }
+        .saved-review .stars { color: #f59e0b; letter-spacing: 1px; }
+
+        /* PROJECT COMPLETE SECTION */
+        .complete-card { text-align: center; padding: 2rem 1.5rem; }
+        .complete-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .complete-btn {
+            background: var(--primary); color: #fff; border: none; border-radius: 8px;
+            padding: 0.75rem 1.75rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+        }
+        .complete-btn:hover { background: #1d4ed8; }
+        .completed-banner {
+            background: #d1fae5; border: 1px solid #a7f3d0; color: #065f46;
+            border-radius: 10px; padding: 1rem 1.25rem; font-weight: 600; margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .image-grid figure, .image-grid img { width: 90px; }
+            .image-grid img { height: 72px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- HEADER SECTION -->
     <header class="dashboard-header">
         <div class="title-section">
             <h1>Dashboard</h1>
             <h2>Customer Project Tracking</h2>
         </div>
-        
+
         <div class="customer-info-card">
             <span class="badge">{{ customer.type }}</span>
             <p><strong>{{ customer.name }}</strong></p>
@@ -406,7 +322,6 @@
         </div>
     </header>
 
-    <!-- 1. PROGRESS BAR SECTION -->
     <section>
         <h3 class="section-title">1- Progress Bar</h3>
         <div class="progress-container">
@@ -429,7 +344,6 @@
         </div>
     </section>
 
-    <!-- 2. ALERT BAR SECTION -->
     <section>
         <h3 class="section-title">2- Alert-Bar</h3>
         <div class="alert-box">
@@ -446,19 +360,110 @@
         </div>
     </section>
 
-    <!-- EMBEDDED JAVASCRIPT -->
+    <section id="activities">
+        <h3 class="section-title">3- Site Activities</h3>
+
+        {% for a in activities %}
+        <div class="progress-container activity-card">
+            <div class="activity-head">
+                <span class="activity-title">{{ a.label }}</span>
+                <span class="activity-status {{ a.status }}">{{ a.status }}</span>
+            </div>
+
+            {% if a.images %}
+            <div class="image-grid">
+                {% for img in a.images %}
+                <figure>
+                    <a href="{{ img.url }}" target="_blank"><img src="{{ img.url }}" alt="{{ a.label }} photo"></a>
+                    <figcaption>{{ img.type }}</figcaption>
+                </figure>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="activity-empty">No photos uploaded yet — check back soon.</p>
+            {% endif %}
+
+            {% if a.approvable %}
+                {% if a.status == 'approved' %}
+                    <span class="approved-note">✓ You approved this work{% if a.review %} and left a review{% endif %}.</span>
+                {% elif a.images %}
+                    <form method="post" action="/dashboard/{{ project_id }}/activities/{{ a.type }}/approve">
+                        <button class="approve-btn" type="submit">Approve This Work</button>
+                    </form>
+                {% else %}
+                    <p class="activity-empty">Approval will be available once photos are uploaded.</p>
+                {% endif %}
+
+                {% if a.status == 'approved' %}
+                    {% if a.review %}
+                    <div class="saved-review">
+                        <span class="stars">{{ '★' * a.review.rating }}{{ '☆' * (5 - a.review.rating) }}</span>
+                        {% if a.review.comment %} — {{ a.review.comment }}{% endif %}
+                    </div>
+                    {% else %}
+                    <form class="review-form" method="post" action="/dashboard/{{ project_id }}/activities/{{ a.type }}/review" style="margin-top: 1rem;">
+                        <label class="step-label" style="display:block; margin-bottom: 0.2rem;">Rate this work</label>
+                        <div class="star-rating">
+                            <input type="radio" name="rating" id="{{ a.type }}-5" value="5" required><label for="{{ a.type }}-5">★</label>
+                            <input type="radio" name="rating" id="{{ a.type }}-4" value="4"><label for="{{ a.type }}-4">★</label>
+                            <input type="radio" name="rating" id="{{ a.type }}-3" value="3"><label for="{{ a.type }}-3">★</label>
+                            <input type="radio" name="rating" id="{{ a.type }}-2" value="2"><label for="{{ a.type }}-2">★</label>
+                            <input type="radio" name="rating" id="{{ a.type }}-1" value="1"><label for="{{ a.type }}-1">★</label>
+                        </div>
+                        <textarea name="comment" placeholder="Any comments on this part of the work? (optional)"></textarea>
+                        <button class="review-submit-btn" type="submit">Submit Review</button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+
+    <section id="complete">
+        {% if is_completed %}
+            <div class="completed-banner">🎉 Project marked complete{% if overall_review %} — thank you for your review!{% endif %}</div>
+            {% if not overall_review %}
+            <div class="progress-container complete-card" style="text-align: left;">
+                <h3 class="section-title">Share Your Overall Experience</h3>
+                <form class="review-form" method="post" action="/dashboard/{{ project_id }}/review/overall">
+                    <div class="star-rating">
+                        <input type="radio" name="rating" id="overall-5" value="5" required><label for="overall-5">★</label>
+                        <input type="radio" name="rating" id="overall-4" value="4"><label for="overall-4">★</label>
+                        <input type="radio" name="rating" id="overall-3" value="3"><label for="overall-3">★</label>
+                        <input type="radio" name="rating" id="overall-2" value="2"><label for="overall-2">★</label>
+                        <input type="radio" name="rating" id="overall-1" value="1"><label for="overall-1">★</label>
+                    </div>
+                    <textarea name="comment" placeholder="Tell us about your overall experience with PNC Solar"></textarea>
+                    <button class="review-submit-btn" type="submit">Submit Review</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="progress-container" style="text-align: center;">
+                <p style="color: var(--text-muted); margin-bottom: 0.5rem;">Your overall review:</p>
+                <span class="stars" style="color:#f59e0b; font-size:1.4rem; letter-spacing:2px;">{{ '★' * overall_review.rating }}{{ '☆' * (5 - overall_review.rating) }}</span>
+                {% if overall_review.comment %}<p style="margin-top: 0.6rem; color: var(--text-main);">{{ overall_review.comment }}</p>{% endif %}
+            </div>
+            {% endif %}
+        {% elif all_approved %}
+            <div class="progress-container complete-card">
+                <h3 class="section-title">All Work Approved</h3>
+                <p>You've approved all site work. Mark the project complete when you're ready to close it out.</p>
+                <form method="post" action="/dashboard/{{ project_id }}/complete">
+                    <button class="complete-btn" type="submit">Mark Project Complete</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+
     <script>
-        // Pass Python context to client side if needed for dynamic updates
         const currentProgress = {{ project_stages | tojson }};
-        
         console.log("Loaded Project Stages:", currentProgress);
 
-        // Optional: Add auto-scroll or simple click interaction to notifications
         document.querySelectorAll('.notifications-list li').forEach(item => {
-            item.addEventListener('click', () => {
-                item.style.opacity = '0.6'; // Mark read on click
-            });
+            item.addEventListener('click', () => { item.style.opacity = '0.6'; });
         });
+
         (function () {
             const track = document.getElementById('stepperTrack');
             const inner = document.getElementById('stepperInner');
@@ -466,6 +471,8 @@
             const nextBtn = document.getElementById('stepperNext');
             const nodes = Array.from(inner.querySelectorAll('.step-node'));
             const total = nodes.length;
+            if (total === 0) return;
+
             let visibleCount = getVisibleCount();
             let currentIndex = 0;
 
@@ -474,12 +481,10 @@
                 if (w <= 420) return 3;
                 if (w <= 640) return 4;
                 if (w <= 900) return 6;
-                return 8;
+                return Math.min(8, total);
             }
 
-            function maxIndex() {
-                return Math.max(0, total - visibleCount);
-            }
+            function maxIndex() { return Math.max(0, total - visibleCount); }
 
             function applySizing() {
                 nodes.forEach(n => { n.style.flex = `0 0 ${100 / total}%`; });
@@ -498,7 +503,7 @@
             prevBtn.addEventListener('click', () => { currentIndex -= visibleCount; render(); });
             nextBtn.addEventListener('click', () => { currentIndex += visibleCount; render(); });
 
-            // ----- Drag / swipe (mouse + touch) -----
+            // Drag / swipe (mouse + touch)
             let isDragging = false, startX = 0, startTranslatePercent = 0, trackWidth = 0;
             function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
 
@@ -535,14 +540,13 @@
             track.addEventListener('touchmove', dragMove, { passive: true });
             track.addEventListener('touchend', dragEnd);
 
-            // ----- Fix #2: start view at first non-completed stage -----
+            // Open the slider at the first non-completed stage, not stage 1
             function getInitialIndex() {
                 let idx = nodes.findIndex(n => !n.classList.contains('completed'));
-                if (idx === -1) idx = total - visibleCount; // all done → show the finish
+                if (idx === -1) idx = total - visibleCount;
                 return Math.max(0, Math.min(idx, maxIndex()));
             }
 
-            // ----- Resize handling -----
             let resizeTimer;
             window.addEventListener('resize', () => {
                 clearTimeout(resizeTimer);

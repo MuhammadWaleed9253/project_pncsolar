@@ -4,7 +4,7 @@ with a couple of sample projects so the dashboard/manager panel have
 something to show on first run.
 """
 from database import SessionLocal, engine, Base
-from models import Project, Stage, Notification
+from models import Project, Stage, Notification, SiteActivity
 
 # The real, de-duplicated stage template for a residential solar install.
 STAGE_TEMPLATE = [
@@ -18,6 +18,9 @@ STAGE_TEMPLATE = [
     "Grid Connection",
     "Handover",
 ]
+
+# The three site activities every project tracks for client approval/review.
+ACTIVITY_TYPES = ["site_survey", "structure", "electrical"]
 
 
 def seed_if_empty():
@@ -59,6 +62,10 @@ def seed_if_empty():
             elif i == 5:
                 status = "active"
             db.add(Stage(project_id=p2.id, name=name, order_index=i, status=status))
+
+        for p in (p1, p2):
+            for activity_type in ACTIVITY_TYPES:
+                db.add(SiteActivity(project_id=p.id, activity_type=activity_type, status="pending"))
 
         db.add(Notification(project_id=p1.id, message="Permit application submitted to NEPRA / Disco."))
         db.add(Notification(project_id=p1.id, message="Site Audit completed successfully by Engineer Ali."))
