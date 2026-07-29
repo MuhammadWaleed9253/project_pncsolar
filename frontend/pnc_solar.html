@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PNC Solar – Power Network Company</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --black: #0a0a0a;
+      --red: #cc2200;
+      --red-bright: #e63300;
+      --white: #f0ece4;
+      --grey: #1a1a1a;
+      --grey-mid: #2a2a2a;
+      --grey-text: #888;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1f1f1f;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--red);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--grey-text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+    }
+
+    .nav-cta {
+      background: var(--red);
+      color: var(--white) !important;
+      padding: 9px 22px;
+      border-radius: 2px;
+      transition: background 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--red-bright) !important;
+      color: var(--white) !important;
+    }
+
+    .nav-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--grey-mid);
+      border-radius: 50%;
+      color: var(--grey-text);
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+      margin-left: 14px;
+    }
+    .nav-login:hover {
+      border-color: var(--red);
+      color: var(--white);
+    }
+    .nav-login svg { width: 18px; height: 18px; }
+
+    .nav-cta-group {
+      display: flex;
+      align-items: center;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 140px 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(204, 34, 0, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    /* LOGO SHOCK ANIMATION */
+    .hero-layout {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .hero-logo-wrap {
+      flex-shrink: 0;
+      width: 350px;
+      height: 350px;
+      position: relative;
+      opacity: 0;
+      animation: logoAppear 0.1s forwards;
+      animation-delay: 0.2s;
+    }
+
+    .hero-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      margin-left: 150px;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 0 0px #cc2200);
+      animation: logoShock 3.2s forwards;
+      animation-delay: 0.3s;
+    }
+
+    /* electric ring that pulses out */
+    .shock-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 2px solid #cc2200;
+      z-index: 1;
+      opacity: 0;
+      animation: ringPulse 3.2s forwards;
+      animation-delay: 0.3s;
+    }
+
+    .shock-ring:nth-child(2) {
+      animation-delay: 0.5s;
+      border-color: #fff;
+    }
+
+    .shock-ring:nth-child(3) {
+      animation-delay: 0.7s;
+    }
+
+    /* screen flash overlay */
+    .shock-flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      animation: flashBurst 3.2s forwards;
+      animation-delay: 0.3s;
+    }
+
+    @keyframes logoAppear {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes logoShock {
+      0% {
+        opacity: 0;
+        filter: drop-shadow(0 0 0px #cc2200) brightness(0);
+        transform: scale(0.6);
+      }
+
+      8% {
+        opacity: 1;
+        filter: drop-shadow(0 0 40px #fff) drop-shadow(0 0 80px #cc2200) brightness(3);
+        transform: scale(1.15);
+      }
+
+      12% {
+        filter: drop-shadow(0 0 0px #cc2200) brightness(0.2);
+        transform: scale(0.95);
+      }
+
+      16% {
+        filter: drop-shadow(0 0 60px #fff) drop-shadow(0 0 120px #e63300) brightness(4);
+        transform: scale(1.1);
+      }
+
+      20% {
+        filter: drop-shadow(0 0 0px #cc2200) brightness(0.1);
+        transform: scale(0.97);
+      }
+
+      26% {
+        filter: drop-shadow(0 0 30px #cc2200) brightness(2.5);
+        transform: scale(1.05);
+      }
+
+      35% {
+        filter: drop-shadow(0 0 20px #cc2200) brightness(1.4);
+        transform: scale(1);
+      }
+
+      60% {
+        filter: drop-shadow(0 0 12px #cc2200) brightness(1.1);
+        transform: scale(1);
+      }
+
+      100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px #cc2200) brightness(1);
+        transform: scale(1);
+      }
+    }
+
+    @keyframes ringPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.9;
+      }
+
+      15% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.8;
+      }
+
+      30% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0.4;
+      }
+
+      60% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes flashBurst {
+      0% {
+        opacity: 0;
+      }
+
+      7% {
+        opacity: 0.7;
+      }
+
+      10% {
+        opacity: 0;
+      }
+
+      14% {
+        opacity: 0.5;
+      }
+
+      17% {
+        opacity: 0;
+      }
+
+      23% {
+        opacity: 0.3;
+      }
+
+      27% {
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 9rem);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      color: var(--white);
+      max-width: 900px;
+      opacity: 0;
+      animation: textSlideIn 0.6s ease forwards;
+      animation-delay: 1.4s;
+    }
+
+    @keyframes textSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--red);
+      -webkit-text-stroke: 0px;
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 1rem;
+      color: var(--grey-text);
+      max-width: 480px;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    .hero-actions {
+      margin-top: 48px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      padding: 14px 32px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-bright);
+    }
+
+    .btn-outline {
+      border: 1px solid #333;
+      color: var(--grey-text);
+      padding: 14px 32px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .hero-stats {
+      margin-top: 80px;
+      display: flex;
+      gap: 60px;
+      padding-top: 40px;
+      border-top: 1px solid #1f1f1f;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--white);
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .stat-num span {
+      color: var(--red);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--grey-text);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 100px 60px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .divider {
+      width: 48px;
+      height: 3px;
+      background: var(--red);
+      margin-bottom: 48px;
+    }
+
+    /* ABOUT */
+    .about {
+      background: var(--grey);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-text p {
+      color: var(--grey-text);
+      line-height: 1.9;
+      font-weight: 300;
+      margin-bottom: 20px;
+    }
+
+    .about-text p strong {
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .about-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .about-card {
+      background: var(--grey-mid);
+      padding: 32px 24px;
+      border-left: 3px solid var(--red);
+    }
+
+    .about-card h4 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .about-card p {
+      font-size: 0.82rem;
+      color: var(--grey-text);
+      line-height: 1.6;
+    }
+
+    /* SERVICES */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 0;
+    }
+
+    .service-card {
+      background: var(--grey);
+      padding: 48px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--red);
+      transition: width 0.4s;
+    }
+
+    .service-card:hover {
+      background: var(--grey-mid);
+    }
+
+    .service-card:hover::after {
+      width: 100%;
+    }
+
+    .service-icon {
+      font-size: 2.4rem;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .service-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 1px;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .service-card p {
+      font-size: 0.88rem;
+      color: var(--grey-text);
+      line-height: 1.8;
+    }
+
+    .service-list {
+      margin-top: 20px;
+      list-style: none;
+    }
+
+    .service-list li {
+      font-size: 0.8rem;
+      color: var(--grey-text);
+      padding: 6px 0;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .service-list li::before {
+      content: '—';
+      color: var(--red);
+      font-size: 0.7rem;
+    }
+
+    /* PRODUCTS */
+    .products {
+      background: var(--grey);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .product-card {
+      background: var(--black);
+      padding: 36px 28px;
+      border-top: 3px solid transparent;
+      transition: border-color 0.3s;
+    }
+
+    .product-card:hover {
+      border-color: var(--red);
+    }
+
+    .product-tag {
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .product-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--white);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .product-card p {
+      font-size: 0.82rem;
+      color: var(--grey-text);
+      line-height: 1.7;
+    }
+
+    /* WHY US */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-top: 60px;
+    }
+
+    .why-item {
+      padding: 0;
+    }
+
+    .why-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 4rem;
+      color: #1f1f1f;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .why-item h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .why-item p {
+      font-size: 0.84rem;
+      color: var(--grey-text);
+      line-height: 1.8;
+    }
+
+    /* CONTACT */
+    .contact {
+      background: var(--grey);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+    }
+
+    .contact-info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      color: var(--white);
+      margin-bottom: 32px;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      align-items: flex-start;
+    }
+
+    .contact-icon {
+      font-size: 1.2rem;
+      margin-top: 2px;
+    }
+
+    .contact-item h5 {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .contact-item p {
+      font-size: 0.88rem;
+      color: var(--grey-text);
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--grey-text);
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--black);
+      border: 1px solid #2a2a2a;
+      color: var(--white);
+      padding: 12px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--red);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .form-group select option {
+      background: var(--black);
+    }
+
+    .form-submit {
+      background: var(--red);
+      color: var(--white);
+      border: none;
+      padding: 14px 32px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s;
+      align-self: flex-start;
+    }
+
+    .form-submit:hover {
+      background: var(--red-bright);
+    }
+
+    /* FOOTER */
+    footer {
+      background: #050505;
+      padding: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 3px;
+      color: var(--white);
+    }
+
+    .footer-brand span {
+      color: var(--red);
+    }
+
+    .footer-tagline {
+      font-size: 0.75rem;
+      color: var(--grey-text);
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    .footer-links a {
+      font-size: 0.78rem;
+      color: var(--grey-text);
+      text-decoration: none;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: #444;
+    }
+
+    /* SCROLL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 16px 24px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 120px 24px 60px;
+      }
+
+      .hero-stats {
+        gap: 32px;
+        flex-wrap: wrap;
+      }
+
+      section {
+        padding: 60px 24px;
+      }
+
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .services-grid,
+      .products-grid,
+      .why-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+      }
+
+      .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#home" class="nav-logo">PNC <span>- SOLAR / TRANSFORMERS / BATTERIES</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#products">Products</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#contact" class="nav-cta">Get a Quote</a></li>
+    </ul>
+    {% if session %}
+      {% if session.role == 'admin' %}
+      <a href="/manager" class="nav-login" title="Manager Panel" aria-label="Manager Panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </a>
+      {% else %}
+      <a href="/dashboard/{{ session.project_id }}" class="nav-login" title="My Dashboard" aria-label="My Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </a>
+      {% endif %}
+    {% else %}
+      <a href="/login" class="nav-login" title="Client Login" aria-label="Client Login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </a>
+    {% endif %}
+  </nav>
+
+  <!-- HERO -->
+  <div class="shock-flash"></div>
+  <section class="hero" id="home">
+    <p class="hero-eyebrow">Power Network Company — Est. Pakistan</p>
+    <div class="hero-layout">
+      <h1>WE POWER<br><em>YOUR</em><br>FUTURE</h1>
+      <div class="hero-logo-wrap">
+        <div class="shock-ring"></div>
+        <div class="shock-ring"></div>
+        <div class="shock-ring"></div>
+        <img src="/static/pnc_logo_final.png" alt="PNC Solar Logo">
+      </div>
+    </div>
+    <p class="hero-sub">Solar installation, electrical equipment, and battery manufacturing — built to last, designed to
+      save.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Get a Free Quote</a>
+      <a href="#services" class="btn-outline">Our Services</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">500<span>+</span></div>
+        <div class="stat-label">Installations Done</div>
+      </div>
+      <div>
+        <div class="stat-num">10<span>+</span></div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div>
+        <div class="stat-num">92<span>%</span></div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+      <div>
+        <div class="stat-num">3</div>
+        <div class="stat-label">Core Services</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="section-eyebrow">Who We Are</p>
+        <h2 class="section-title">POWER NETWORK COMPANY</h2>
+        <div class="divider"></div>
+        <p>PNC Solar is a <strong>Pakistani energy solutions company</strong> dedicated to bringing reliable, affordable
+          power to homes and businesses. From rooftop solar panels to industrial battery systems, we deliver end-to-end
+          energy infrastructure.</p>
+        <p>We don't just sell equipment — we <strong>design, install, and support</strong> every system we build. Our
+          team brings technical expertise and local knowledge together to give clients energy independence they can
+          count on.</p>
+        <p>Whether you're going off-grid, cutting electricity costs, or building a commercial facility — <strong>PNC
+            Solar engineers the right solution</strong> for your specific load and location.</p>
+      </div>
+      <div class="about-visual reveal">
+        <div class="about-card">
+          <h4>Our Mission</h4>
+          <p>Make clean, uninterrupted energy accessible to every Pakistani home and business.</p>
+        </div>
+        <div class="about-card">
+          <h4>Our Vision</h4>
+          <p>A future where power cuts are a memory and solar energy is the national standard.</p>
+        </div>
+        <div class="about-card">
+          <h4>Local Roots</h4>
+          <p>Built in Pakistan, for Pakistan. We understand local load patterns and grid realities.</p>
+        </div>
+        <div class="about-card">
+          <h4>Full Support</h4>
+          <p>Post-installation maintenance, warranty coverage, and 24/7 technical support.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <p class="section-eyebrow">What We Do</p>
+    <h2 class="section-title">OUR SERVICES</h2>
+    <div class="divider"></div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-icon">☀️</span>
+        <h3>Solar Installation</h3>
+        <p>Complete rooftop and ground-mount solar panel installation for residential, commercial, and industrial sites.
+        </p>
+        <ul class="service-list">
+          <li>On-grid & off-grid systems</li>
+          <li>Net metering setup</li>
+          <li>Load analysis & system sizing</li>
+          <li>Panel mounting & wiring</li>
+          <li>Inverter installation</li>
+          <li>Post-install monitoring</li>
+        </ul>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">⚡</span>
+        <h3>Electrical Equipment</h3>
+        <p>Supply and installation of industrial and commercial grade electrical equipment from trusted manufacturers.
+        </p>
+        <ul class="service-list">
+          <li>Transformers & switchgear</li>
+          <li>Distribution panels</li>
+          <li>Cable & conduit systems</li>
+          <li>Earthing & surge protection</li>
+          <li>Industrial wiring solutions</li>
+        </ul>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-icon">🔋</span>
+        <h3>Battery Manufacturing</h3>
+        <p>In-house battery production for solar storage systems, delivering high cycle life and deep discharge
+          capability.</p>
+        <ul class="service-list">
+          <li>Lithium battery packs</li>
+          <li>Custom capacity builds</li>
+          <li>Battery bank design</li>
+          <li>BMS integration</li>
+          <li>Reconditioning services</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products" id="products">
+    <p class="section-eyebrow">What We Sell</p>
+    <h2 class="section-title">OUR PRODUCTS</h2>
+    <div class="divider"></div>
+    <div class="products-grid">
+      <div class="product-card reveal">
+        <p class="product-tag">Solar Panels</p>
+        <h3>Mono & Poly Crystalline</h3>
+        <p>High-efficiency panels from 550W to 700W. Tier-1 certified, weather-resistant, 25-year performance warranty.
+        </p>
+      </div>
+      <div class="product-card reveal">
+        <p class="product-tag">Inverters</p>
+        <h3>Hybrid & String Inverters</h3>
+        <p>Single and three-phase inverters with MPPT tracking. Brands include Growatt, Solis, and Huawei.</p>
+      </div>
+      <div class="product-card reveal">
+        <p class="product-tag">Batteries</p>
+        <h3>PNC-Made Storage Units</h3>
+        <p>Our own manufactured batteries — 1.25kwh to 16kwh lithium battery options. Built for Pakistan's climate.
+        </p>
+      </div>
+      <div class="product-card reveal">
+        <p class="product-tag">Accessories</p>
+        <h3>Cables, Mounts & More</h3>
+        <p>DC cables, MC4 connectors, mounting structures, combiner boxes, and charge controllers — all in stock.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section id="why">
+    <p class="section-eyebrow">Why PNC Solar</p>
+    <h2 class="section-title">WHAT SETS US APART</h2>
+    <div class="divider"></div>
+    <div class="why-grid">
+      <div class="why-item reveal">
+        <div class="why-num">01</div>
+        <h4>In-House Manufacturing</h4>
+        <p>We manufacture our own batteries — no middleman, no markup. That means better quality control and lower
+          prices for you.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-num">02</div>
+        <h4>End-to-End Service</h4>
+        <p>From site survey to installation to after-sales support — one company handles everything. No juggling
+          multiple vendors.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-num">03</div>
+        <h4>Local Expertise</h4>
+        <p>We know Pakistan's grid, its voltage fluctuations, and its load challenges. Our systems are built for local
+          conditions, not just copied from elsewhere.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-num">04</div>
+        <h4>Transparent Pricing</h4>
+        <p>No hidden charges. Every quote includes material, labor, and installation. What we quote is what you pay.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-num">05</div>
+        <h4>Certified Engineers</h4>
+        <p>Our installation teams are trained, certified, and experienced. Every system is signed off by a qualified
+          electrical engineer.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-num">06</div>
+        <h4>Warranty You Can Trust</h4>
+        <p>5-year installation warranty, 25-year panel performance guarantee, and 2-year warranty on our own
+          manufactured batteries.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <p class="section-eyebrow">Reach Out</p>
+        <h2 class="section-title">GET IN TOUCH</h2>
+        <div class="divider"></div>
+        <h3>Ready to go solar?<br>Let's talk.</h3>
+        <br>
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <div>
+            <h5>Location</h5>
+            <p>Rawalpindi, Punjab, Pakistan</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <div>
+            <h5>Phone</h5>
+            <p>+92 300 000 0000</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">✉️</span>
+          <div>
+            <h5>Email</h5>
+            <p>info@pncsolar.pk</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">🕐</span>
+          <div>
+            <h5>Working Hours</h5>
+            <p>Mon – Sat: 9:00 AM – 6:00 PM</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <p class="section-eyebrow">Free Quote</p>
+        <h3
+          style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:1px;color:var(--white);margin-bottom:32px;">
+          REQUEST A QUOTE</h3>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" placeholder="+92 300 000 0000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Service Required</label>
+            <select>
+              <option>Solar Panel Installation</option>
+              <option>Electrical Equipment</option>
+              <option>Battery Purchase</option>
+              <option>Full System Package</option>
+              <option>Consultation Only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea
+              placeholder="Tell us about your location, current electricity bill, and any specific requirements..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">Send Request</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-brand">PNC <span>SOLAR</span></div>
+      <div class="footer-tagline">Power Network Company — Pakistan</div>
+    </div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#products">Products</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="footer-copy">© 2018 PNC Solar. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Form submit
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.form-submit');
+      btn.textContent = 'Request Sent ✓';
+      btn.style.background = '#1a6e2e';
+      setTimeout(() => {
+        btn.textContent = 'Send Request';
+        btn.style.background = '';
+        e.target.reset();
+      }, 3000);
+    }
+  </script>
+
+</body>
+
+</html>

@@ -12,7 +12,17 @@ from typing import Optional, List
 
 from database import get_db, engine, Base
 from models import Project, Stage, Notification, SiteActivity, SiteActivityImage, Review
-from seed import seed_if_empty, ACTIVITY_TYPES
+from seed import seed_if_empty, ACTIVITY_TYPES, STAGE_TEMPLATE
+from pnc_auth import (
+    ADMIN_USERNAME,
+    ADMIN_PASSWORD_HASH,
+    SESSION_COOKIE_NAME,
+    SESSION_MAX_AGE,
+    hash_password,
+    verify_password,
+    sign_session,
+    verify_session,
+)
 
 app = FastAPI()
 templates = Jinja2Templates(directory="frontend")
@@ -32,6 +42,42 @@ ACTIVITY_LABELS = {
 APPROVABLE_TYPES = {"structure", "electrical"}
 
 ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+def _get_session(request: Request) -> Optional[dict]:
+    cookie = request.cookies.get(SESSION_COOKIE_NAME)
+    if not cookie:
+        return None
+    return verify_session(cookie)
+
+
+def _auth_guard(request: Request, required_role: str, project_id: Optional[int] = None):
+    """
+    Returns a RedirectResponse if the request is not authorized for the
+    given role, or None if it's fine to proceed.
+
+    required_role == "admin"    -> must be logged in as admin.
+    required_role == "customer" -> must be logged in as admin (can view any
+                                    project) OR as the customer who owns
+                                    `project_id`.
+    """
+    session = _get_session(request)
+    if not session:
+        return RedirectResponse(url=f"/login?next={request.url.path}")
+
+    if required_role == "admin":
+        if session.get("role") != "admin":
+            return RedirectResponse(url="/login")
+        return None
+
+    if required_role == "customer":
+        if session.get("role") == "admin":
+            return None
+        if session.get("role") == "customer" and session.get("project_id") == project_id:
+            return None
+        return RedirectResponse(url="/login")
+
+    return RedirectResponse(url="/login")
 
 
 def _save_upload(file: UploadFile, project_id: int, activity_type: str) -> str:
@@ -78,11 +124,87 @@ def _serialize_activity(activity: SiteActivity, db: Session):
 
 
 # ---------------------------------------------------------------------------
+# PUBLIC SITE / AUTH
+# ---------------------------------------------------------------------------
+
+@app.get("/", response_class=HTMLResponse)
+async def homepage(request: Request):
+    session = _get_session(request)
+    return templates.TemplateResponse(
+        request=request,
+        name="pnc_solar.html",
+        context={"session": session},
+    )
+
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request, error: Optional[str] = None, next: str = "/dashboard"):
+    session = _get_session(request)
+    if session:
+        if session.get("role") == "admin":
+            return RedirectResponse(url="/manager")
+        return RedirectResponse(url=f"/dashboard/{session.get('project_id')}")
+
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"error": error, "next": next},
+    )
+
+
+@app.post("/login")
+async def login_submit(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    next: str = Form("/dashboard"),
+    db: Session = Depends(get_db),
+):
+    clean_username = username.strip()
+
+    # Admin login
+    if clean_username.lower() == ADMIN_USERNAME and verify_password(password, ADMIN_PASSWORD_HASH):
+        resp = RedirectResponse(url="/manager", status_code=303)
+        resp.set_cookie(
+            SESSION_COOKIE_NAME, sign_session({"role": "admin"}),
+            httponly=True, max_age=SESSION_MAX_AGE, samesite="lax",
+        )
+        return resp
+
+    # Customer login
+    project = db.query(Project).filter(Project.username == clean_username).first()
+    if project and project.password_hash and verify_password(password, project.password_hash):
+        destination = next if next and next != "/dashboard" else f"/dashboard/{project.id}"
+        resp = RedirectResponse(url=destination, status_code=303)
+        resp.set_cookie(
+            SESSION_COOKIE_NAME, sign_session({"role": "customer", "project_id": project.id}),
+            httponly=True, max_age=SESSION_MAX_AGE, samesite="lax",
+        )
+        return resp
+
+    return RedirectResponse(url=f"/login?error=1&next={next}", status_code=303)
+
+
+@app.get("/logout")
+async def logout():
+    resp = RedirectResponse(url="/login", status_code=303)
+    resp.delete_cookie(SESSION_COOKIE_NAME)
+    return resp
+
+
+# ---------------------------------------------------------------------------
 # CLIENT-FACING DASHBOARD
 # ---------------------------------------------------------------------------
 
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard_default(db: Session = Depends(get_db)):
+async def dashboard_default(request: Request, db: Session = Depends(get_db)):
+    session = _get_session(request)
+    if not session:
+        return RedirectResponse(url="/login?next=/dashboard")
+
+    if session.get("role") == "customer":
+        return RedirectResponse(url=f"/dashboard/{session.get('project_id')}")
+
     project = db.query(Project).filter(Project.is_active == 1).order_by(Project.id).first()
     if not project:
         raise HTTPException(status_code=404, detail="No active projects found.")
@@ -91,6 +213,10 @@ async def dashboard_default(db: Session = Depends(get_db)):
 
 @app.get("/dashboard/{project_id}", response_class=HTMLResponse)
 async def get_dashboard(project_id: int, request: Request, db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "customer", project_id)
+    if guard:
+        return guard
+
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
@@ -155,7 +281,11 @@ async def get_dashboard(project_id: int, request: Request, db: Session = Depends
 
 
 @app.post("/dashboard/{project_id}/activities/{activity_type}/approve")
-async def approve_activity(project_id: int, activity_type: str, db: Session = Depends(get_db)):
+async def approve_activity(project_id: int, activity_type: str, request: Request, db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "customer", project_id)
+    if guard:
+        return guard
+
     if activity_type not in APPROVABLE_TYPES:
         raise HTTPException(status_code=400, detail="This activity type cannot be approved.")
 
@@ -177,10 +307,15 @@ async def approve_activity(project_id: int, activity_type: str, db: Session = De
 async def submit_activity_review(
     project_id: int,
     activity_type: str,
+    request: Request,
     rating: int = Form(...),
     comment: str = Form(""),
     db: Session = Depends(get_db),
 ):
+    guard = _auth_guard(request, "customer", project_id)
+    if guard:
+        return guard
+
     if activity_type not in APPROVABLE_TYPES:
         raise HTTPException(status_code=400, detail="This activity type cannot be reviewed.")
     if not (1 <= rating <= 5):
@@ -213,7 +348,11 @@ async def submit_activity_review(
 
 
 @app.post("/dashboard/{project_id}/complete")
-async def mark_project_complete(project_id: int, db: Session = Depends(get_db)):
+async def mark_project_complete(project_id: int, request: Request, db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "customer", project_id)
+    if guard:
+        return guard
+
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
@@ -231,10 +370,15 @@ async def mark_project_complete(project_id: int, db: Session = Depends(get_db)):
 @app.post("/dashboard/{project_id}/review/overall")
 async def submit_overall_review(
     project_id: int,
+    request: Request,
     rating: int = Form(...),
     comment: str = Form(""),
     db: Session = Depends(get_db),
 ):
+    guard = _auth_guard(request, "customer", project_id)
+    if guard:
+        return guard
+
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
@@ -266,6 +410,10 @@ async def submit_overall_review(
 
 @app.get("/manager", response_class=HTMLResponse)
 async def manager_home(request: Request, filter: str = "current", db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
     query = db.query(Project)
     if filter == "current":
         query = query.filter(Project.is_active == 1, Project.is_completed == 0)
@@ -289,15 +437,82 @@ async def manager_home(request: Request, filter: str = "current", db: Session = 
             "active_stage": active_stage,
         })
 
+    all_notifications = (
+        db.query(Notification)
+        .order_by(Notification.created_at.desc())
+        .all()
+    )
+    notification_rows = [
+        {
+            "id": n.id,
+            "message": n.message,
+            "created_at": n.created_at.strftime("%b %d, %Y %I:%M %p") if n.created_at else "",
+            "project_name": n.project.customer_name if n.project_id else "All Projects",
+        }
+        for n in all_notifications
+    ]
+
     return templates.TemplateResponse(
         request=request,
         name="manager.html",
-        context={"view": "home", "projects": project_rows, "filter": filter},
+        context={
+            "view": "home",
+            "projects": project_rows,
+            "filter": filter,
+            "all_notifications": notification_rows,
+        },
     )
+
+
+@app.post("/manager/clients/add")
+async def add_client(
+    request: Request,
+    customer_name: str = Form(...),
+    customer_email: str = Form(""),
+    customer_phone: str = Form(""),
+    customer_type: str = Form("Residential Client"),
+    login_username: str = Form(...),
+    login_password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    clean_username = login_username.strip()
+    if not clean_username or not login_password:
+        raise HTTPException(status_code=400, detail="Login username and password are required.")
+
+    if db.query(Project).filter(Project.username == clean_username).first():
+        raise HTTPException(status_code=400, detail="That username is already taken.")
+
+    project = Project(
+        customer_name=customer_name.strip(),
+        customer_email=customer_email.strip() or None,
+        customer_phone=customer_phone.strip() or None,
+        customer_type=customer_type,
+        is_active=1,
+        username=clean_username,
+        password_hash=hash_password(login_password),
+    )
+    db.add(project)
+    db.flush()  # get project.id
+
+    for i, name in enumerate(STAGE_TEMPLATE, start=1):
+        db.add(Stage(project_id=project.id, name=name, order_index=i, status="pending"))
+    for activity_type in ACTIVITY_TYPES:
+        db.add(SiteActivity(project_id=project.id, activity_type=activity_type, status="pending"))
+
+    db.commit()
+    return RedirectResponse(url=f"/manager/projects/{project.id}", status_code=303)
 
 
 @app.get("/manager/projects/{project_id}", response_class=HTMLResponse)
 async def manager_project_detail(project_id: int, request: Request, db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
@@ -330,13 +545,40 @@ async def manager_project_detail(project_id: int, request: Request, db: Session 
     )
 
 
+@app.post("/manager/projects/{project_id}/reset-password")
+async def reset_client_password(
+    project_id: int,
+    request: Request,
+    login_password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    if not login_password:
+        raise HTTPException(status_code=400, detail="New password cannot be empty.")
+
+    project.password_hash = hash_password(login_password)
+    db.commit()
+    return RedirectResponse(url=f"/manager/projects/{project_id}", status_code=303)
+
+
 @app.post("/manager/projects/{project_id}/stages/add")
 async def add_stage(
     project_id: int,
+    request: Request,
     name: str = Form(...),
     status: str = Form("pending"),
     db: Session = Depends(get_db),
 ):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
     project = db.query(Project).filter(Project.id == project_id).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
@@ -360,10 +602,15 @@ async def add_stage(
 async def update_stage_status(
     project_id: int,
     stage_id: int,
+    request: Request,
     status: str = Form(...),
     db: Session = Depends(get_db),
 ):
     """AJAX endpoint — returns JSON, no page reload on the manager side."""
+    guard = _auth_guard(request, "admin")
+    if guard:
+        raise HTTPException(status_code=401, detail="Not authorized. Please log in again.")
+
     stage = db.query(Stage).filter(Stage.id == stage_id, Stage.project_id == project_id).first()
     if not stage:
         raise HTTPException(status_code=404, detail="Stage not found.")
@@ -390,6 +637,58 @@ async def update_stage_status(
     })
 
 
+@app.post("/manager/projects/{project_id}/stages/{stage_id}/rename")
+async def rename_stage(
+    project_id: int,
+    stage_id: int,
+    request: Request,
+    name: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    stage = db.query(Stage).filter(Stage.id == stage_id, Stage.project_id == project_id).first()
+    if not stage:
+        raise HTTPException(status_code=404, detail="Stage not found.")
+
+    clean_name = name.strip()
+    if not clean_name:
+        raise HTTPException(status_code=400, detail="Stage name cannot be empty.")
+
+    stage.name = clean_name
+    db.commit()
+    return RedirectResponse(url=f"/manager/projects/{project_id}#stages_section", status_code=303)
+
+
+@app.post("/manager/projects/{project_id}/stages/{stage_id}/delete")
+async def delete_stage(project_id: int, stage_id: int, request: Request, db: Session = Depends(get_db)):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    stage = db.query(Stage).filter(Stage.id == stage_id, Stage.project_id == project_id).first()
+    if not stage:
+        raise HTTPException(status_code=404, detail="Stage not found.")
+
+    db.delete(stage)
+    db.flush()
+
+    # keep order_index contiguous after removal
+    remaining = (
+        db.query(Stage)
+        .filter(Stage.project_id == project_id)
+        .order_by(Stage.order_index)
+        .all()
+    )
+    for i, s in enumerate(remaining, start=1):
+        s.order_index = i
+
+    db.commit()
+    return RedirectResponse(url=f"/manager/projects/{project_id}#stages_section", status_code=303)
+
+
 def _clear_other_active(db: Session, project_id: int, exclude_stage_id: Optional[int]):
     """Only one stage should be 'active' at a time for the stepper to make sense."""
     q = db.query(Stage).filter(Stage.project_id == project_id, Stage.status == "active")
@@ -403,10 +702,15 @@ def _clear_other_active(db: Session, project_id: int, exclude_stage_id: Optional
 async def upload_activity_images(
     project_id: int,
     activity_type: str,
+    request: Request,
     is_sketch: Optional[str] = Form(None),
     files: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
 ):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
     if activity_type not in ACTIVITY_TYPES:
         raise HTTPException(status_code=404, detail="Unknown activity type.")
 
@@ -435,10 +739,15 @@ async def upload_activity_images(
 
 @app.post("/manager/notifications/add")
 async def add_notification(
+    request: Request,
     message: str = Form(...),
     project_id: Optional[str] = Form(None),  # "" or "all" => broadcast
     db: Session = Depends(get_db),
 ):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
     target_id = None
     if project_id and project_id not in ("", "all"):
         target_id = int(project_id)
@@ -449,3 +758,48 @@ async def add_notification(
     if target_id:
         return RedirectResponse(url=f"/manager/projects/{target_id}", status_code=303)
     return RedirectResponse(url="/manager", status_code=303)
+
+
+@app.post("/manager/notifications/{notification_id}/update")
+async def update_notification(
+    notification_id: int,
+    request: Request,
+    message: str = Form(...),
+    next: str = Form("/manager"),
+    db: Session = Depends(get_db),
+):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    notif = db.query(Notification).filter(Notification.id == notification_id).first()
+    if not notif:
+        raise HTTPException(status_code=404, detail="Notification not found.")
+
+    clean_message = message.strip()
+    if not clean_message:
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+
+    notif.message = clean_message
+    db.commit()
+    return RedirectResponse(url=next, status_code=303)
+
+
+@app.post("/manager/notifications/{notification_id}/delete")
+async def delete_notification(
+    notification_id: int,
+    request: Request,
+    next: str = Form("/manager"),
+    db: Session = Depends(get_db),
+):
+    guard = _auth_guard(request, "admin")
+    if guard:
+        return guard
+
+    notif = db.query(Notification).filter(Notification.id == notification_id).first()
+    if not notif:
+        raise HTTPException(status_code=404, detail="Notification not found.")
+
+    db.delete(notif)
+    db.commit()
+    return RedirectResponse(url=next, status_code=303)

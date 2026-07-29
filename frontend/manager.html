@@ -19,6 +19,10 @@
             --alert-bg: #eff6ff;
             --alert-border: #bfdbfe;
             --danger: #ef4444;
+            --brand-black: #0c0c0c;
+            --brand-black-soft: #171717;
+            --brand-red: #e0330f;
+            --brand-red-dark: #c22a0b;
         }
 
         * {
@@ -31,9 +35,124 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
+        }
+
+        .page-content {
             padding: 2rem;
             max-width: 1100px;
             margin: 0 auto;
+        }
+
+        /* SITE NAV */
+        .site-nav {
+            background: var(--brand-black);
+            border-bottom: 1px solid #262626;
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .nav-logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        .nav-logo .accent { color: var(--brand-red); }
+        .nav-logo .tagline {
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: #9ca3af;
+            display: block;
+            margin-top: 0.15rem;
+            text-transform: uppercase;
+        }
+        .nav-links { display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
+        .nav-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .nav-links a:hover { color: #ffffff; }
+        .nav-cta {
+            background: var(--brand-red);
+            color: #fff !important;
+            padding: 0.55rem 1.1rem;
+            border-radius: 6px;
+            font-weight: 700 !important;
+        }
+        .nav-cta:hover { background: var(--brand-red-dark); }
+
+        /* SITE FOOTER */
+        .site-footer {
+            background: #000000;
+            color: #9ca3af;
+            margin-top: 3rem;
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        .footer-brand .nav-logo { display: inline-block; }
+        .footer-brand p { font-size: 0.85rem; margin-top: 0.5rem; color: #9ca3af; }
+        .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; }
+        .footer-links a {
+            color: #d1d5db; text-decoration: none; font-size: 0.82rem;
+            font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+        }
+        .footer-links a:hover { color: #fff; }
+        .footer-bottom {
+            border-top: 1px solid #1f1f1f;
+            text-align: center;
+            padding: 1rem 2rem;
+            font-size: 0.78rem;
+            color: #6b7280;
+        }
+        @media (max-width: 640px) {
+            .footer-inner { flex-direction: column; }
+        }
+
+        /* INLINE EDIT / DELETE CONTROLS */
+        .icon-btn {
+            background: none; border: 1px solid var(--border-color); border-radius: 6px;
+            width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 0.9rem; color: var(--text-muted); flex: 0 0 auto;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .icon-btn:hover { background: var(--alert-bg); color: var(--primary); border-color: var(--alert-border); }
+        .icon-btn.danger:hover { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+        .rename-form { display: flex; align-items: center; gap: 0.4rem; flex: 1; }
+        .stage-name-input, .notif-input {
+            border: 1px solid transparent; background: transparent; border-radius: 6px;
+            padding: 0.35rem 0.5rem; font-size: 0.95rem; font-weight: 500; color: var(--text-main);
+            width: 100%; font-family: inherit;
+        }
+        .stage-name-input:hover, .stage-name-input:focus,
+        .notif-input:hover, .notif-input:focus {
+            border-color: var(--border-color); background: var(--bg-color); outline: none;
+        }
+        .notif-input { font-weight: 400; font-size: 0.88rem; }
+        .notif-row-actions { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+        .notif-edit-form { display: flex; align-items: center; gap: 0.4rem; flex: 1; min-width: 180px; }
+        .notif-project-tag {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--primary);
+            background: var(--alert-bg); padding: 0.12rem 0.4rem; border-radius: 4px; white-space: nowrap;
         }
 
         header.manager-header {
@@ -213,6 +332,23 @@
 </head>
 <body>
 
+    <nav class="site-nav">
+        <div class="nav-inner">
+            <a href="/manager" class="nav-logo">PNC <span class="accent">SOLAR</span>
+                <span class="tagline">Solar &middot; Transformers &middot; Batteries</span>
+            </a>
+            <div class="nav-links">
+                <a href="/manager?filter=current">Projects</a>
+                <a href="/manager#new-client">Clients</a>
+                <a href="/manager#notifications_section">Notifications</a>
+                <a href="/logout">Logout</a>
+                <a class="nav-cta" href="/manager#new-client">+ New Client</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-content">
+
 {% if view == 'home' %}
     <header class="manager-header">
         <div class="title-section">
@@ -270,6 +406,48 @@
         </div>
     </section>
 
+    <section id="new-client">
+        <h3 class="section-title">Add New Client</h3>
+        <div class="card">
+            <form method="post" action="/manager/clients/add">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="customer_name">Customer name</label>
+                        <input type="text" name="customer_name" id="customer_name" placeholder="e.g. Bilal Hussain" required>
+                    </div>
+                    <div class="field" style="flex: 0 0 190px; min-width: 160px;">
+                        <label for="customer_type">Client type</label>
+                        <select class="status-select" name="customer_type" id="customer_type">
+                            <option value="Residential Client">Residential Client</option>
+                            <option value="Commercial Client">Commercial Client</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top: 0.85rem;">
+                    <div class="field">
+                        <label for="customer_email">Email</label>
+                        <input type="text" name="customer_email" id="customer_email" placeholder="e.g. client@example.com">
+                    </div>
+                    <div class="field">
+                        <label for="customer_phone">Phone</label>
+                        <input type="text" name="customer_phone" id="customer_phone" placeholder="e.g. +92 300 1234567">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-top: 0.85rem; align-items: flex-end;">
+                    <div class="field">
+                        <label for="login_username">Portal username</label>
+                        <input type="text" name="login_username" id="login_username" placeholder="e.g. bilal.hussain" required>
+                    </div>
+                    <div class="field">
+                        <label for="login_password">Portal password</label>
+                        <input type="text" name="login_password" id="login_password" placeholder="e.g. Bilal123!" required>
+                    </div>
+                    <button class="btn" type="submit">Add Client</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
     <section>
         <h3 class="section-title">Send Notification</h3>
         <div class="card">
@@ -294,6 +472,33 @@
         </div>
     </section>
 
+    <section id="notifications_section">
+        <h3 class="section-title">All Notifications</h3>
+        <div class="card">
+            <ul class="notif-list">
+                {% for n in all_notifications %}
+                <li>
+                    <form class="notif-edit-form" method="post" action="/manager/notifications/{{ n.id }}/update">
+                        <input type="hidden" name="next" value="/manager?filter={{ filter }}#notifications_section">
+                        <span class="notif-project-tag">{{ n.project_name }}</span>
+                        <input type="text" name="message" value="{{ n.message }}" class="notif-input">
+                        <button type="submit" class="icon-btn" title="Save changes">&#128190;</button>
+                    </form>
+                    <div class="notif-row-actions">
+                        <span class="notif-time">{{ n.created_at }}</span>
+                        <form method="post" action="/manager/notifications/{{ n.id }}/delete" onsubmit="return confirm('Delete this notification?');">
+                            <input type="hidden" name="next" value="/manager?filter={{ filter }}#notifications_section">
+                            <button type="submit" class="icon-btn danger" title="Delete notification">&#128465;</button>
+                        </form>
+                    </div>
+                </li>
+                {% else %}
+                <li style="background:none;border:none;padding:0;"><span class="empty-state">No notifications sent yet.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
 {% elif view == 'detail' %}
     <header class="manager-header">
         <div class="title-section">
@@ -310,6 +515,22 @@
                 <p>{{ project.customer_phone }}</p>
             </div>
             <span class="type-badge">{{ project.customer_type }}</span>
+        </div>
+
+        <div class="card">
+            <h3 class="section-title" style="margin-bottom: 0.75rem;">Portal Login</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Username: <strong style="color: var(--text-main);">{{ project.username }}</strong>
+            </p>
+            <form method="post" action="/manager/projects/{{ project.id }}/reset-password">
+                <div class="form-row">
+                    <div class="field">
+                        <label for="login_password">Set new portal password</label>
+                        <input type="text" name="login_password" id="login_password" placeholder="e.g. NewPass123!" required>
+                    </div>
+                    <button class="btn" type="submit">Update Password</button>
+                </div>
+            </form>
         </div>
     </section>
 
@@ -364,7 +585,7 @@
         {% endfor %}
     </section>
 
-    <section>
+    <section id="stages_section">
         <h3 class="section-title">Project Stages</h3>
         <div class="card" style="padding: 0.5rem 1.5rem;">
             <div id="stageList">
@@ -373,13 +594,19 @@
                     <div class="stage-order">
                         {% if stage.status == 'completed' %}✓{% else %}{{ loop.index }}{% endif %}
                     </div>
-                    <div class="stage-name">{{ stage.name }}</div>
+                    <form class="rename-form" method="post" action="/manager/projects/{{ project.id }}/stages/{{ stage.id }}/rename">
+                        <input type="text" name="name" value="{{ stage.name }}" class="stage-name-input">
+                        <button type="submit" class="icon-btn" title="Save stage name">&#128190;</button>
+                    </form>
                     <span class="save-indicator">Saved ✓</span>
                     <select class="status-select stage-status-select" data-stage-id="{{ stage.id }}">
                         {% for opt in status_options %}
                         <option value="{{ opt }}" {% if stage.status == opt %}selected{% endif %}>{{ opt|capitalize }}</option>
                         {% endfor %}
                     </select>
+                    <form method="post" action="/manager/projects/{{ project.id }}/stages/{{ stage.id }}/delete" onsubmit="return confirm('Delete the &quot;{{ stage.name }}&quot; stage? This cannot be undone.');">
+                        <button type="submit" class="icon-btn danger" title="Delete stage">&#128465;</button>
+                    </form>
                 </div>
                 {% else %}
                 <p class="empty-state">No stages added yet.</p>
@@ -408,7 +635,7 @@
         </div>
     </section>
 
-    <section>
+    <section id="notifications_section">
         <h3 class="section-title">Send Notification to {{ project.customer_name }}</h3>
         <div class="card">
             <form method="post" action="/manager/notifications/add">
@@ -425,8 +652,18 @@
             <ul class="notif-list">
                 {% for n in notifications %}
                 <li>
-                    <span>{{ n.message }}</span>
-                    <span class="notif-time">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') if n.created_at else '' }}</span>
+                    <form class="notif-edit-form" method="post" action="/manager/notifications/{{ n.id }}/update">
+                        <input type="hidden" name="next" value="/manager/projects/{{ project.id }}#notifications_section">
+                        <input type="text" name="message" value="{{ n.message }}" class="notif-input">
+                        <button type="submit" class="icon-btn" title="Save changes">&#128190;</button>
+                    </form>
+                    <div class="notif-row-actions">
+                        <span class="notif-time">{{ n.created_at.strftime('%b %d, %Y %I:%M %p') if n.created_at else '' }}</span>
+                        <form method="post" action="/manager/notifications/{{ n.id }}/delete" onsubmit="return confirm('Delete this notification?');">
+                            <input type="hidden" name="next" value="/manager/projects/{{ project.id }}#notifications_section">
+                            <button type="submit" class="icon-btn danger" title="Delete notification">&#128465;</button>
+                        </form>
+                    </div>
                 </li>
                 {% else %}
                 <li style="background:none;border:none;padding:0;"><span class="empty-state">No notifications sent to this project yet.</span></li>
@@ -478,6 +715,23 @@
         });
     </script>
 {% endif %}
+
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="nav-logo">PNC <span class="accent">SOLAR</span></span>
+                <p>Power Network Company &mdash; Pakistan</p>
+            </div>
+            <div class="footer-links">
+                <a href="tel:+923000000000">+92 300 000 0000</a>
+                <a href="mailto:info@pncsolar.pk">info@pncsolar.pk</a>
+                <a href="/dashboard">Client Dashboard</a>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 PNC Solar. All rights reserved.</div>
+    </footer>
 
 </body>
 </html>

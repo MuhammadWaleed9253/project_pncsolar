@@ -19,6 +19,10 @@ class Project(Base):
     is_completed = Column(Integer, default=0)   # client pressed "Mark Complete"
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
+    # client portal login
+    username = Column(String, unique=True, nullable=True)
+    password_hash = Column(String, nullable=True)
+
     stages = relationship(
         "Stage", back_populates="project",
         cascade="all, delete-orphan", order_by="Stage.order_index"

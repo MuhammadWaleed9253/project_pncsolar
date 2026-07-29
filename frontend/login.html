@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNC Solar - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --black: #0a0a0a;
+            --red: #cc2200;
+            --red-bright: #e63300;
+            --white: #f0ece4;
+            --grey: #1a1a1a;
+            --grey-mid: #2a2a2a;
+            --grey-text: #888;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(204, 34, 0, 0.14) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+            background: var(--grey);
+            border: 1px solid var(--grey-mid);
+            border-radius: 10px;
+            padding: 40px 36px;
+        }
+
+        .login-logo {
+            display: block;
+            text-align: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 3px;
+            color: var(--white);
+            text-decoration: none;
+            margin-bottom: 4px;
+        }
+
+        .login-logo span { color: var(--red); }
+
+        .login-tagline {
+            text-align: center;
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--grey-text);
+            margin-bottom: 32px;
+        }
+
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--grey-text);
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            background: var(--black);
+            border: 1px solid var(--grey-mid);
+            border-radius: 6px;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.95rem;
+            color: var(--white);
+            font-family: inherit;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--red);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover { background: var(--red-bright); }
+
+        .error-msg {
+            background: rgba(204, 34, 0, 0.15);
+            border: 1px solid var(--red);
+            color: #ff8a70;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: var(--grey-text);
+            text-decoration: none;
+        }
+        .back-home:hover { color: var(--white); }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <a href="/" class="login-logo">PNC <span>SOLAR</span></a>
+        <p class="login-tagline">Portal</p>
+
+        {% if error %}
+        <div class="error-msg">Incorrect username or password. Please try again.</div>
+        {% endif %}
+
+        <form method="post" action="/login">
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" name="username" id="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" autocomplete="current-password" required>
+            </div>
+            <button class="login-btn" type="submit">Sign In</button>
+        </form>
+
+        <a class="back-home" href="/">&larr; Back to homepage</a>
+    </div>
+
+</body>
+</html>
